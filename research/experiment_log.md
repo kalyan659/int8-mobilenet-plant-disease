@@ -167,3 +167,148 @@ Run times: mnv2 2.22 / 2.31 / 2.11 h; mnv3-small 1.38 / 1.61 / 1.53 h. Outputs: 
 - QAT confound: no FP32 control was trained; the text now presents the QAT/background-robustness result as an association (abstract,
   intro, 5.4, 5.5, conclusions, highlight 5 replaced). An FP32 control (+3 epochs, same schedule, no fake-quant) was not run.
 
+
+### 2026-12-20 · COMPAG rejection; revision step 2 ANALYSIS PLAN (fixed before computing)
+Editor: "Prediction changes under field shift do not alone demonstrate reduced diagnostic accuracy." Step 2 replaces flip rate as
+the headline with paired accuracy change. Saved logits only (6 v2.3.0 runs); no new training or inference.
+- **Variants:** every INT8 variant vs FP32 of the same run (PTQ, QAT, OA-PTQ, OA-QAT, Khan dynamic as near-FP32 control);
+  MobileNetV3-Small plain PTQ/QAT reported but not interpreted (collapsed).
+- **Test sets:** pv_test (8,143), pv_test_matched (the 7,964 color images that have a segmented counterpart), pv_segmented (same
+  7,964 leaves, background removed), plantdoc_all strict (argmax over 38) and restricted (argmax over the 28 mapped classes).
+- **A1 per run × variant × set:** Δacc = acc(INT8) − acc(FP32); 95% CI by paired bootstrap over images (10,000 resamples,
+  seed 0); exact McNemar p (recomputed, must equal shift_results.csv); flip decomposition: right→wrong (b), wrong→right (c),
+  wrong→other wrong (d), with b + c + d = flips.
+- **A2 shift amplification (paired, same leaves):** ΔΔ = Δacc(pv_segmented) − Δacc(pv_test_matched), 95% CI by the same
+  bootstrap over the 7,964 leaves (each resample draws leaves, both views together). PlantDoc cannot be paired with clean images;
+  report its Δacc only.
+- **Decision rules (per arch × variant × set, over 3 seeds):** "reduces accuracy" only if the CI lies below 0 in 3/3 seeds;
+  "improves" only if above 0 in 3/3; "no detectable change" if the CI contains 0 in 3/3; otherwise "inconsistent across seeds".
+  Same rules for ΔΔ ("shift amplifies the INT8 loss" only if ΔΔ CI < 0 in 3/3).
+- **Sanity check:** recomputed FP32 and INT8 accuracies must match shift_results.csv to 1e-9, else stop.
+- Script: evidence/paired_accuracy_shift.py → evidence/paired_accuracy_shift.csv, .out.txt.
+
+### 2026-12-20 · RESULTS step 2: paired accuracy change (evidence/paired_accuracy_shift.py, .out.txt, .csv, _diffdiff.csv)
+Sanity: all FP32/INT8 accuracies match shift_results.csv (|diff| < 1e-9) and all McNemar p match. Verdicts by the pre-set rules:
+- **MNv3-Small OA-PTQ** — clean −0.58 to −0.72 pp (reduces 3/3); background removed −11.4 / −13.4 / −14.4 pp (reduces 3/3);
+  **shift amplification ΔΔ −10.8 / −12.8 / −13.7 pp, CI < 0 in 3/3** (same 7,964 leaves). PlantDoc strict −1.3 to −2.2 pp
+  (reduces 3/3); restricted inconsistent (one CI touches 0).
+- **MNv3-Small OA-QAT** — clean −0.39 to −0.52 (reduces 3/3); background removed −0.9 / −2.9 / −3.6 (reduces 3/3); ΔΔ inconsistent
+  (seed 0 CI contains 0); PlantDoc inconsistent.
+- **MNv2 PTQ / OA-PTQ** — clean and background removed inconsistent in sign across seeds; PlantDoc no detectable change.
+- **MNv2 QAT** — clean −0.16 to −0.25 (reduces 3/3); background removed +1.7 to +5.0 (improves 3/3; QAT extra-training confound
+  still applies); PlantDoc inconsistent/no change. MNv2 OA-QAT mostly inconsistent.
+- **Khan dynamic (control)** — no detectable change anywhere, as expected (convolutions stay FP32).
+- **Flip decomposition** — on PlantDoc 65–79% of flips are wrong→other wrong; on background-removed 19–34%; on clean 0–3%.
+- Consequence for the paper: the flip-rate headline must go. Accuracy-based claim that holds by the pre-set rule: shift can
+  amplify the INT8 accuracy loss (MNv3-Small OA-PTQ: ~0.6 pp clean → 11–14 pp on the same leaves without background, 3/3), but
+  it does not do so generally (MNv2 inconsistent; QAT variants smaller or positive). On field images accuracy changes ≤ 2.2 pp
+  because most flips move between wrong classes.
+
+### 2026-12-20 · Revision step 3 PLAN (fixed before running): controlled tests of the collapse cause and of the fix
+Editor: "the causal explanation for accuracy collapse and the benefits of the mixed-precision correction require stronger
+controlled comparisons." Earlier evidence (diagnose_mnv3_int8.py, Table S4) used 127 re-encoded images and the onednn engine:
+diagnostic only. Step 3 repeats the key interventions on the FULL test sets with the paper's exact PTQ setup.
+- **Where/how:** three Kaggle CPU kernels (one per MobileNetV3-Small seed), no GPU, no training. Inputs: the PlantVillage and
+  PlantDoc datasets and the outputs of the three original run kernels (best_fp32.pt, calibration_manifest.csv,
+  segmented_pairs.csv, predictions/index__*.csv). Same PTQ as the paper: FX graph mode, get_default_qconfig_mapping("x86"),
+  the same 1,024 calibration images in manifest order, eval Resize 256 → CenterCrop 224 → ImageNet normalization.
+- **Test sets:** pv_test (8,143), pv_segmented (7,964), plantdoc_all strict (2,911); logits saved (float16) for paired analysis.
+- **Configurations (each seed):**
+  F0 FP32 (CPU) · Q0 full INT8 · Q1 stem (features.0) in float · Q2 block 1 (features.1) in float · Q3 stem + block 1 in float
+  (= outlier-aware rule) · R1–R5 two randomly chosen blocks in float (pairs drawn once from features.2–features.12 with
+  RandomState(2026), same pairs for every seed; same amount of float as Q3) · E0 FP32 after outlier-channel equalization
+  (each stem channel with range > 16× the median is scaled down to the largest non-outlier range by its BN γ/β, and the
+  following depthwise filter is scaled up by the inverse; exact wherever the hard-swish input stays in its linear region) ·
+  E1 full INT8 of the equalized model · M0 full INT8 with MinMax activation observers instead of the default histogram
+  observers (standard calibration alternative).
+- **Measurements:** accuracy on the three sets, agreement with FP32, number of convolutions executed as INT8, serialized size,
+  CPU latency (1 thread, batch 1, 10 warm-up, median of 50) on the Kaggle CPU.
+- **Sanity (else stop and report):** CPU FP32 predictions agree with the saved run logits on ≥ 99.9% of pv_test images;
+  Q0 and Q3 pv_test accuracy within 0.5 pp of the paper's plain PTQ and outlier-aware PTQ for that seed.
+- **Decision rules (pv_test accuracy):** collapsed < 50%; restored = within 1.0 pp of FP32. Cause supported only if (a) Q3
+  restores in 3/3 seeds, (b) none of R1–R5 restores in any seed, and (c) E1 restores in 3/3 seeds while E0 stays within 0.1 pp
+  of FP32. If (c) fails, the equalization result is reported as it is. Q1/Q2 localize the cause (stem alone vs block 1 alone).
+- Paired accuracy changes on the shift sets for E1 vs Q3 use the step-2 bootstrap (evidence/paired_accuracy_shift.py logic).
+- **AMENDMENT (2026-12-20, before any Kaggle run; reason: local check on 179 real asset images, onednn):** E0 changed 10% of
+  FP32 predictions (max logit diff 1.35): equalization cannot be exact through MobileNetV3's hard-swish stem activation, so
+  rule (c) is expected to fail and E0/E1 are kept only as an honest report of that standard remedy. Added a cleaner causal test
+  that changes ONE thing: the whole network stays FP32 except the stem output tensor, which is fake-quantized with the same
+  7-bit range as x86 (a) per-tensor with the default histogram observer (S1), (b) per-channel min/max (S2), (c) per-tensor with
+  the outlier channel(s) left in float and the scale computed from the other channels (S3). Cause supported if S1 collapses
+  (< 50%) while S2 and S3 stay within 1.0 pp of FP32, in 3/3 seeds. This replaces rule (c) as the causal criterion; (a) and (b)
+  are unchanged.
+
+### 2026-12-20 · RESULTS step 3 (Kaggle CPU, torch 2.11.0+cpu, x86; runs/_kaggle/plantvillage-int8-collapse-controls-seed{0,1,2})
+**Sanity:** FP32 CPU predictions = saved logits on 100% of pv_test (3/3). Q3 vs paper OA-PTQ: +0.07 / 0.00 / −0.06 pp (pass).
+Q0 vs paper plain PTQ: −1.41 / +0.06 / +0.92 pp → **pre-set 0.5 pp tolerance FAILED in seeds 0 and 2.** Diagnosis: calibration is
+not bit-identical across Kaggle machines (even Q3 differs from the original on 0.7–0.8% of images); the collapsed model predicts one
+dominant class for 47–93% of images, so tiny differences change which class dominates and move its near-chance accuracy by ~1 pp
+(new-vs-original prediction agreement 0.76 / 0.97 / 0.92). Both are collapsed (< 7%). Reported to the author; not silently accepted.
+**pv_test accuracy (seed 0 / 1 / 2), FP32 99.46 / 99.57 / 99.52:**
+- Q0 full INT8 6.0 / 3.1 / 4.3 · Q1 stem float 6.8 / 2.8 / 4.9 · Q2 block 1 float 4.9 / 3.1 / 3.7 · **Q3 stem + block 1 float
+  98.94 / 98.99 / 98.74 (restored 3/3)**.
+- **R1–R5 random pairs in float (same or more float than Q3): all 15 collapsed, 2.2–7.0%** → rule (b) met.
+- **S1 stem output per-tensor fake-quant, rest FP32: 3.9 / 3.6 / 4.4 (collapsed 3/3). S2 per-channel: 99.55 / 99.59 / 99.50
+  (within 0.1 pp of FP32, 3/3). S3 per-tensor with outlier channel 11 in float: 76.6 / 70.3 / 72.8 → NOT within 1 pp.**
+  By the amended rule the single-channel causal claim FAILS: per-tensor quantization of the stem output tensor is the cause
+  (S1 vs S2 differ only in scale granularity), channel 11 (41× the median) accounts for most of the damage (≈4% → 70–77%), but
+  the remaining spread of channel ranges in that tensor still costs 23–29 pp.
+- E0 equalized FP32: 99.59 / 99.73 / 99.63 pv_test (agreement 99.6–99.8%) but −2.5 to −4.3 pp on background-removed;
+  **E1 full INT8 after equalization 59.3 / 50.7 / 54.3 (partial)**. M0 MinMax observers 3.7 / 3.6 / 2.2 (collapsed).
+- Q3: 47 of 52 conv INT8, 1.858 MB serialized; Kaggle 1-thread latency Q3 8.9–9.2 ms vs F0 9.8–11.2 ms (as in the paper).
+
+### 2026-12-20 · Revision step 4 PLAN (fixed before measuring): on-device latency and size on a real Android phone
+Editor: "practical edge-device benefits remain insufficiently validated." PyTorch's x86 INT8 models cannot run on an ARM phone
+(packed kernels are engine-specific), so the phone measurement uses a standard mobile runtime: **ONNX Runtime** (Android AAR from
+Maven; same runtime in Python for accuracy). Static INT8 = QDQ format, per-channel symmetric weights, per-tensor activations,
+calibrated on the SAME 1,024 training images.
+- **Models (MobileNetV2 and MobileNetV3-Small, all three seeds for accuracy; seed 0 on the phone):** FP32 · full INT8 ·
+  outlier-aware INT8 (the stem + block 1 of MobileNetV3-Small, and the rule's blocks for MobileNetV2, excluded from quantization).
+- **Accuracy:** ONNX Runtime CPU on Kaggle, full pv_test (8,143), pv_segmented (7,964), plantdoc_all strict (2,911). Check that the
+  collapse and the fix reproduce in this second runtime.
+- **Phone:** minimal Kotlin benchmark app; batch 1, 224×224 input, 1 and 4 threads, 10 warm-up runs, median of 50 (and p90),
+  5 interleaved rounds; device model, SoC, Android version, governor-independent (phone plugged in, screen on, airplane mode
+  advised); file size of each .onnx; peak native heap during inference.
+- **Decision rules:** "INT8 is faster on the phone" only if the INT8 median is below the FP32 median in all 5 rounds at that thread
+  count; speed-ups reported as ratios of medians with the round-to-round range. No claim of energy savings (not measured).
+
+### 2026-12-20 · Step 4a run 1 (ONNX Runtime accuracy) — PIPELINE BUG found, run discarded for the outlier-aware rows
+Kaggle run v2 of plantvillage-int8-onnx-phone-models: FP32 ONNX = saved PyTorch predictions on 100% of pv_test (6/6 runs);
+MobileNetV2 INT8 within 0.1–0.7 pp of FP32; MobileNetV3-Small full INT8 collapsed (2.2–3.6%) — **collapse reproduces in ONNX
+Runtime**. MobileNetV3-Small "outlier-aware" ALSO collapsed (2.2–2.5%) → diagnosed (evidence/phone/diagnose_ort_oa.py, 179 asset
+images): onnxruntime's quant_pre_process splits HardSwish into HardSigmoid + Mul with EMPTY node names, so the name-based exclusion
+left the stem activation (the outlier tensor, rho 23 there) quantized. Fix: name unnamed nodes after their producer
+(name_unnamed_nodes). Local check after the fix: outlier-aware agreement with FP32 0.804 vs full INT8 0.117 (asset images only).
+Not a property of the method: a tooling bug. Kaggle job re-run with the fix (v3); v2 outlier-aware MobileNetV3-Small rows invalid.
+
+### 2026-12-21 · Step 4a run v3 (ORT, MinMax as planned) + AMENDMENT before further runs
+Results (full test sets, 3 seeds): FP32 ONNX = PyTorch predictions 100% (6/6). MobileNetV2 INT8 98.97–99.56%, OA 98.92–99.56%.
+MobileNetV3-Small full INT8 2.2–3.6% (collapse reproduces in ONNX Runtime). **MobileNetV3-Small outlier-aware INT8 (stem + block 1
+excluded, MinMax calibration): 79.30 / 67.36 / 78.09% — partial recovery only**, vs 98.9% in PyTorch (histogram observers).
+**Amendment (logged before running):** the planned ORT calibration was MinMax; PyTorch's default histogram observer clips extreme
+values and PyTorch MinMax also collapsed (Table 4, M0). Added: ORT Percentile (99.999) and Entropy calibration, for full INT8 and
+outlier-aware INT8 of both architectures, 3 seeds, same 1,024 images. Reported as found; the MinMax rows stay in the record.
+Phone latency does not depend on calibration (identical QDQ graph structure), so the phone benchmark uses the v3 models.
+
+### 2026-12-21 · RESULTS step 4b: on-device latency (Samsung Galaxy F14 5G SM-E146B, Exynos 1330, Android 14, ONNX Runtime 1.32.0)
+android-bench app; seed-0 v3 models; batch 1; 10 warm-up + 50 timed runs; 5 interleaved rounds; USB powered, 21 °C at start,
+thermal status 0 in every measurement. Raw: research/evidence/phone/device/bench_results_galaxy_f14.csv. Medians over rounds:
+- MobileNetV2: FP32 149.96 ms (1 thr) / 52.87 ms (4 thr), 9.05 MB · INT8 50.71 / 18.52 ms, 2.64 MB → **2.96× / 2.85×** ·
+  outlier-aware INT8 58.62 / 21.37 ms, 4.02 MB → 2.56× / 2.47×.
+- MobileNetV3-Small: FP32 50.24 / 22.16 ms, 6.24 MB · INT8 24.40 / 15.14 ms, 1.91 MB → **2.06× / 1.46×** · outlier-aware INT8
+  24.15 / 15.29 ms, 1.90 MB → 2.08× / 1.45×.
+- Pre-set rule: every INT8 variant faster than FP32 in all 5 rounds at both thread counts (per-round speed-up ranges 2.94–2.96,
+  2.55–2.57, 2.85–2.86, 2.47–2.53, 2.04–2.06, 2.07–2.08, 1.38–1.48, 1.42–1.47). Session native heap 12.7–31.4 MB (FP32 > INT8).
+- Note: phone INT8 models are ONNX Runtime QDQ models (MinMax); MobileNetV3-Small INT8 accuracy on that runtime: full 2–4%,
+  outlier-aware 67–79% (calibration study pending). Latency is independent of calibration (same graph structure).
+
+### 2026-12-21 · RESULTS calibration study (ONNX Runtime 1.32, MobileNetV3-Small, full test sets; kernel killed by out-of-memory on
+MobileNetV2 Percentile histograms after all three MobileNetV3-Small seeds had finished — MobileNetV2 already works with MinMax)
+pv_test accuracy, seeds 0/1/2 (FP32 99.46 / 99.57 / 99.52):
+- **Percentile 99.999:** full INT8 15.5 / 15.6 / 14.5% (still collapsed); **outlier-aware INT8 99.42 / 99.50 / 99.47% (within
+  0.1 pp of FP32 in 3/3; agreement with FP32 99.6–99.8%)**; background removed 72.2 / 68.1 / 61.4 (FP32 72.8 / 69.9 / 65.8);
+  PlantDoc 18.6 / 17.1 / 18.2 (FP32 19.2 / 18.3 / 19.3).
+- **Entropy:** identical to MinMax to the last digit (full 2.2–3.6%, outlier-aware 67–79%) — reported as found.
+- Reading: in a second runtime, full INT8 collapses under every calibration tested, and the outlier-aware exclusion restores
+  FP32 accuracy only when combined with a clipping calibration (PyTorch histogram, ORT Percentile). Phone latency of the
+  outlier-aware model is unaffected (calibration changes only scale values, not the graph).

@@ -1,0 +1,115 @@
+{
+  "torch": "2.11.0+cpu",
+  "onnx": "1.24.0",
+  "onnxruntime": "1.32.0",
+  "mobilenet_v3_small_seed0": {
+    "float_blocks": [
+      "features.0",
+      "features.1"
+    ],
+    "excluded_nodes": [
+      "/features/features.0/features.0.0/Conv",
+      "/features/features.0/features.0.0/Conv/HardSigmoid_1",
+      "/features/features.0/features.0.0/Conv/Mul_2",
+      "/features/features.1/block/block.0/block.0.0/Conv",
+      "/features/features.1/block/block.0/block.0.2/Relu",
+      "/features/features.1/block/block.1/avgpool/GlobalAveragePool",
+      "/features/features.1/block/block.1/fc1/Conv",
+      "/features/features.1/block/block.1/activation/Relu",
+      "/features/features.1/block/block.1/fc2/Conv",
+      "/features/features.1/block/block.1/scale_activation/HardSigmoid",
+      "/features/features.1/block/block.1/Mul",
+      "/features/features.1/block/block.2/block.2.0/Conv"
+    ]
+  },
+  "mobilenet_v3_small_seed1": {
+    "float_blocks": [
+      "features.0",
+      "features.1"
+    ],
+    "excluded_nodes": [
+      "/features/features.0/features.0.0/Conv",
+      "/features/features.0/features.0.0/Conv/HardSigmoid_1",
+      "/features/features.0/features.0.0/Conv/Mul_2",
+      "/features/features.1/block/block.0/block.0.0/Conv",
+      "/features/features.1/block/block.0/block.0.2/Relu",
+      "/features/features.1/block/block.1/avgpool/GlobalAveragePool",
+      "/features/features.1/block/block.1/fc1/Conv",
+      "/features/features.1/block/block.1/activation/Relu",
+      "/features/features.1/block/block.1/fc2/Conv",
+      "/features/features.1/block/block.1/scale_activation/HardSigmoid",
+      "/features/features.1/block/block.1/Mul",
+      "/features/features.1/block/block.2/block.2.0/Conv"
+    ]
+  },
+  "mobilenet_v3_small_seed2": {
+    "float_blocks": [
+      "features.0",
+      "features.1"
+    ],
+    "excluded_nodes": [
+      "/features/features.0/features.0.0/Conv",
+      "/features/features.0/features.0.0/Conv/HardSigmoid_1",
+      "/features/features.0/features.0.0/Conv/Mul_2",
+      "/features/features.1/block/block.0/block.0.0/Conv",
+      "/features/features.1/block/block.0/block.0.2/Relu",
+      "/features/features.1/block/block.1/avgpool/GlobalAveragePool",
+      "/features/features.1/block/block.1/fc1/Conv",
+      "/features/features.1/block/block.1/activation/Relu",
+      "/features/features.1/block/block.1/fc2/Conv",
+      "/features/features.1/block/block.1/scale_activation/HardSigmoid",
+      "/features/features.1/block/block.1/Mul",
+      "/features/features.1/block/block.2/block.2.0/Conv"
+    ]
+  },
+  "mobilenet_v2_seed0": {
+    "float_blocks": [
+      "features.17"
+    ],
+    "excluded_nodes": [
+      "/features/features.17/conv/conv.0/conv.0.0/Conv",
+      "/features/features.17/conv/conv.0/conv.0.2/Relu",
+      "/features/features.17/conv/conv.1/conv.1.0/Conv",
+      "/features/features.17/conv/conv.1/conv.1.2/Relu",
+      "/features/features.17/conv/conv.2/Conv"
+    ]
+  },
+  "mobilenet_v2_seed1": {
+    "float_blocks": [
+      "features.16",
+      "features.17"
+    ],
+    "excluded_nodes": [
+      "/features/features.16/conv/conv.0/conv.0.0/Conv",
+      "/features/features.16/conv/conv.0/conv.0.2/Relu",
+      "/features/features.16/conv/conv.1/conv.1.0/Conv",
+      "/features/features.16/conv/conv.1/conv.1.2/Relu",
+      "/features/features.16/conv/conv.2/Conv",
+      "/features/features.16/Add",
+      "/features/features.17/conv/conv.0/conv.0.0/Conv",
+      "/features/features.17/conv/conv.0/conv.0.2/Relu",
+      "/features/features.17/conv/conv.1/conv.1.0/Conv",
+      "/features/features.17/conv/conv.1/conv.1.2/Relu",
+      "/features/features.17/conv/conv.2/Conv"
+    ]
+  },
+  "mobilenet_v2_seed2": {
+    "float_blocks": [
+      "features.16",
+      "features.17"
+    ],
+    "excluded_nodes": [
+      "/features/features.16/conv/conv.0/conv.0.0/Conv",
+      "/features/features.16/conv/conv.0/conv.0.2/Relu",
+      "/features/features.16/conv/conv.1/conv.1.0/Conv",
+      "/features/features.16/conv/conv.1/conv.1.2/Relu",
+      "/features/features.16/conv/conv.2/Conv",
+      "/features/features.16/Add",
+      "/features/features.17/conv/conv.0/conv.0.0/Conv",
+      "/features/features.17/conv/conv.0/conv.0.2/Relu",
+      "/features/features.17/conv/conv.1/conv.1.0/Conv",
+      "/features/features.17/conv/conv.1/conv.1.2/Relu",
+      "/features/features.17/conv/conv.2/Conv"
+    ]
+  }
+}

@@ -2,13 +2,15 @@
 
 Code, run records and results for the manuscript
 
-> Kalyanbrat Medhi and Sanjib Kumar Kalita. *Auditing INT8 quantization of MobileNets for plant disease recognition: compression
-> accounting, an outlier-aware fix and behavior under field shift.* Submitted to *Computers and Electronics in Agriculture*.
+> Kalyanbrat Medhi and Sanjib Kumar Kalita. *Auditing 8-bit integer quantization of MobileNets for plant disease recognition:
+> compression accounting, an outlier-aware fix and behavior under field shift.* Manuscript under review.
 
 The study trains MobileNetV2 and MobileNetV3-Small on PlantVillage (38 classes, three seeds, one fixed de-duplicated split) and
 compares FP32, FP16, dynamic INT8, static INT8 post-training quantization (PTQ), quantization-aware training (QAT) and the proposed
 outlier-aware selective INT8 on the PlantVillage test set, on the same test leaves with their backgrounds removed, and on PlantDoc
-field images. Every number in the paper is computed by the scripts in this repository from the saved run outputs.
+field images. Version 1.1.0 adds the revision experiments: paired accuracy changes under shift, controlled tests of the
+MobileNetV3-Small collapse and of the fix, an ONNX Runtime replication, and latency measured on an Android phone. Every number
+in the paper is computed by the scripts in this repository from the saved run outputs.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24443000.svg)](https://doi.org/10.5281/zenodo.24443000)
 
@@ -20,11 +22,13 @@ This repository is archived on Zenodo: https://doi.org/10.5281/zenodo.24443000 (
 |---|---|
 | `build_notebook.py` | Generates the experiment notebook (edit this, not the notebook). Notebook version 2.3.0 was used for all runs. |
 | `plant_disease_mobilenetv2_tinyml.ipynb` | The generated notebook: data audit and split, training, all precision variants, evaluation, export. |
-| `kaggle/` | Scripts that build, push and fetch the Kaggle runs; `kernels/` holds the exact notebooks and metadata that ran. |
+| `kaggle/` | Scripts that build, push and fetch the Kaggle runs; `kernels/` holds the exact notebooks and scripts, with metadata, that ran. |
 | `research/aggregate_runs.py` | Aggregates the six runs into `research/aggregated/` (refuses runs with different data or split fingerprints). |
 | `research/make_paper_figures.py` | Produces every figure and table of the paper into `research/paper_figures/` (with `MANIFEST.md` provenance). |
 | `research/make_graphical_abstract.py` | Draws the graphical abstract from the paper's tables (`research/paper_figures/graphical_abstract/`). |
-| `research/evidence/` | Smaller analyses cited in the paper (quantization facts, collapse diagnosis, outlier rule, flip-confidence, fusion latency), each with its saved output (`.out.txt`). |
+| `research/evidence/` | Analyses cited in the paper, each with its saved output (`.out.txt`): quantization facts, collapse diagnosis, outlier rule, flip-confidence, fusion latency, paired accuracy under shift (`paired_accuracy_shift.py`), controlled collapse tests (`collapse_controls/`), and the ONNX Runtime models, accuracy and phone table (`phone/`, with the raw phone measurements in `phone/device/`). |
+| `research/runs/_kaggle/` | Small result files (CSV, JSON, logs) of the revision runs on Kaggle CPUs: `plantvillage-int8-collapse-controls-seed{0,1,2}`, `plantvillage-int8-onnx-phone-models`, `plantvillage-int8-onnx-calibration`. Their saved outputs and ONNX models are in the Zenodo dataset record. |
+| `android-bench/` | Source of the minimal Android app (ONNX Runtime 1.32) used to measure on-device latency. |
 | `research/runs/<run>/` | Per-run configuration (library versions, fingerprints, quantization warnings) and reports: metrics, shift results, training and QAT histories, per-class F1, calibration subset, duplicate list, PlantDoc class map. |
 | `research/split_manifest.csv` | The train/validation/test assignment of every PlantVillage image (identical in all runs). |
 | `research/pilot_plan.md` | Go/no-go criteria written **before** any real result (unchanged since). |
@@ -59,7 +63,16 @@ The datasets are not redistributed here. Both are public on Kaggle:
 4. **Evidence scripts (CPU).** Run each `research/evidence/*.py` and compare with its `.out.txt`. Several need the model files,
    checkpoints or saved outputs from the Zenodo archive; the latency check gives machine-specific timings (only ratios are used).
 
-Without retraining, steps 3 and 4 reproduce every table, figure and statistic from the archived outputs.
+5. **Revision experiments (Kaggle CPU, no training).** `research/evidence/collapse_controls/collapse_controls.py --seed N` and
+   `research/evidence/phone/onnx_models.py` (`--calibs percentile,entropy` for the calibration study) run as Kaggle CPU scripts
+   with the datasets and the six training-run outputs attached (`kaggle/kernels/plantvillage-int8-collapse-controls-seed*`,
+   `plantvillage-int8-onnx-*`); `aggregate_collapse_controls.py`, `paired_accuracy_shift.py` and `phone/make_phone_table.py`
+   build the paper tables. Each script has a `--smoke` mode for a quick local check.
+6. **Phone latency.** Build `android-bench/` (Android Gradle Plugin 9.4, JDK 21), install it, copy the `.onnx` models to
+   `/sdcard/Android/data/in.kalyanbrat.plantbench/files/models/` with `adb push`, start the app and read `bench_results.csv` from
+   `/sdcard/Android/data/in.kalyanbrat.plantbench/files/`. Timings are device-specific.
+
+Without retraining, steps 3–5 reproduce every table, figure and statistic from the archived outputs.
 
 ## Use of AI assistance
 

@@ -42,7 +42,7 @@ def pick(table, **kv):
     return hit[0]
 
 
-acc, main, shift = rows("tab03_quantization_accounting.csv"), rows("tab02_main_results.csv"), rows("tab04_shift.csv")
+acc, main, paired = rows("tab03_quantization_accounting.csv"), rows("tab02_main_results.csv"), rows("tab06_paired_shift.csv")
 V3, V2 = "MobileNetV3-Small", "MobileNetV2"
 dyn = pick(acc, Model=V3, Variant="INT8 dynamic (Khan et al.)")
 fp32_acc = pick(acc, Model=V3, Variant="FP32")
@@ -55,9 +55,10 @@ a_ptq = mean(pick(main, Model=V3, Variant="INT8 PTQ")["Accuracy"]) * 100
 oa = pick(main, Model=V3, Variant="INT8 PTQ outlier-aware (ours)")
 a_oa, size_oa = mean(oa["Accuracy"]) * 100, mean(oa["Size (MB)"])
 size_fp32 = mean(pick(main, Model=V3, Variant="FP32")["Size (MB)"])
-SETS = [("PlantVillage test", "Lab\ntest"), ("Background removed", "Background\nremoved"), ("PlantDoc (all), strict", "Field\n(PlantDoc)")]
-flips = {lab: [mean(pick(shift, Model=m, Variant=v, **{"Test set": s})["Flip rate vs FP32"]) * 100 for s, _ in SETS]
-         for lab, m, v in [("MobileNetV2 INT8", V2, "INT8 PTQ"), ("MobileNetV3-Small outlier-aware INT8", V3, "INT8 PTQ outlier-aware (ours)")]}
+# panel 3: accuracy LOST to INT8 (pp, paired, mean over seeds) from Table 6 (evidence/paired_accuracy_shift.py)
+SETS = [("Color", "Lab"), ("Background removed", "Background\nremoved"), ("PlantDoc", "Field")]
+flips = {lab: [-float(pick(paired, Model=m, Variant=v, **{"Test set": s})["Accuracy change (pp)"]) for s, _ in SETS]
+         for lab, m, v in [("MobileNetV2 INT8", V2, "PTQ"), ("MobileNetV3-Small outlier-aware INT8", V3, "Outlier-aware PTQ")]}
 
 fig = plt.figure(figsize=(5.12, 2.9))
 gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 0.85, 1.3], wspace=0.42, left=0.02, right=0.985, top=0.84, bottom=0.30)
@@ -97,20 +98,20 @@ ax.annotate(f"Outlier-aware: {size_oa:.2f} MB,\n{size_fp32 / size_oa:.1f}\u00d7 
 
 # ---- 3. lab vs field
 ax = fig.add_subplot(gs[2])
-ax.set_title("3  Lab \u2260 field", **TITLE)
+ax.set_title("3  Shift can amplify the loss", **TITLE)
 w = 0.34
 for k, (lab, ys) in enumerate(flips.items()):
     xs = [i + (k - 0.5) * (w + 0.06) for i in range(len(SETS))]
     ax.bar(xs, ys, width=w, color=[BLUE, ORANGE][k], label=lab)
     for x, y in zip(xs, ys):
-        ax.text(x, y + 0.8, f"{y:.1f}", ha="center", va="bottom", fontsize=6)
+        ax.text(x, max(y, 0) + 0.4, f"{y:.1f}", ha="center", va="bottom", fontsize=6)
 ax.set_xticks(range(len(SETS)), ["Lab", "Background\nremoved", "Field"], fontsize=6.3)
 ymax = max(max(v) for v in flips.values())
 ax.set_ylim(0, ymax * 1.55)
-ax.set_yticks([0, 10, 20, 30], ["0", "10", "20", "30%"], fontsize=6)
+ax.set_yticks([0, 5, 10, 15], ["0", "5", "10", "15"], fontsize=6)
 ax.yaxis.grid(True, color=GRID, lw=0.6)
 ax.set_axisbelow(True)
-ax.set_xlabel("Predictions changed by INT8", fontsize=6.5, labelpad=3)
+ax.set_xlabel("Accuracy lost to INT8 (points)", fontsize=6.5, labelpad=3)
 ax.xaxis.set_label_position("top")
 ax.legend(frameon=False, fontsize=6, loc="upper left", handlelength=1.0, borderaxespad=0.2,
           labels=["MobileNetV2 INT8", "MobileNetV3-Small\noutlier-aware INT8"])
@@ -125,4 +126,4 @@ Image.open(OUT / "graphical_abstract.png").convert("RGB").save(OUT / "graphical_
 w_px, h_px = Image.open(OUT / "graphical_abstract.png").size
 print(f"graphical abstract: {w_px} x {h_px} px | conv FP32 (dynamic) {conv_fp32_dyn}, INT8 (static) {conv_int8_static} | "
       f"params {params_fp32:.2f}->{params_dyn:.2f} M | acc FP32 {a_fp32:.1f} PTQ {a_ptq:.1f} OA {a_oa:.1f} | size {size_oa} MB | "
-      f"flips {[[round(v, 2) for v in ys] for ys in flips.values()]}")
+      f"accuracy lost (pp) {[[round(v, 2) for v in ys] for ys in flips.values()]}")

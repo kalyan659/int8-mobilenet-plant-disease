@@ -1,0 +1,9 @@
+Model,Variant,Calibration,Size (MB),Latency 1 thread (ms),Latency 4 threads (ms),Speed-up 1 / 4 threads,Accuracy (%),Per seed (%)
+MobileNetV2,FP32,–,9.05,150.0,52.9,–,99.71,99.7 / 99.7 / 99.7
+MobileNetV2,INT8,MinMax,2.64,50.7,18.5,2.96× / 2.85×,99.31,99.6 / 99.0 / 99.4
+MobileNetV2,INT8 outlier-aware (ours),MinMax,4.02,58.6,21.4,2.55× / 2.47×,99.32,99.6 / 98.9 / 99.5
+MobileNetV3-Small,FP32,–,6.24,50.2,22.2,–,99.52,99.5 / 99.6 / 99.5
+MobileNetV3-Small,INT8,MinMax,1.91,24.4,15.1,2.06× / 1.46×,2.68,3.6 / 2.2 / 2.2
+MobileNetV3-Small,INT8,Percentile,,,,,15.18,15.5 / 15.6 / 14.5
+MobileNetV3-Small,INT8 outlier-aware (ours),MinMax,1.90,24.1,15.3,2.08× / 1.46×,74.92,79.3 / 67.4 / 78.1
+MobileNetV3-Small,INT8 outlier-aware (ours),Percentile,,,,,99.46,99.4 / 99.5 / 99.5

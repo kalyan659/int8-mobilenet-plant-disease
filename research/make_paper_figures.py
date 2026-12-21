@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -103,7 +104,7 @@ print(f"{len(runs)} runs: " + ", ".join(r["run_id"] for r in runs))
 
 def save(fig, name, sources):
     fig.savefig(OUT / "figures" / f"{name}.png", dpi=300, bbox_inches="tight")
-    fig.savefig(OUT / "figures" / f"{name}.pdf", bbox_inches="tight")
+    fig.savefig(OUT / "figures" / f"{name}.pdf", dpi=300, bbox_inches="tight")   # photos >= 300 ppi (Elsevier halftones)
     plt.close(fig)
     MANIFEST.append((f"figures/{name}.png/.pdf", sources))
 
@@ -172,9 +173,11 @@ if first is not None:
         for ax, (_, row) in zip(axes.ravel(), gal.iterrows()):
             ax.imshow(Image.open(first["dir"] / "figure_assets" / row["asset"]))
             crop, _, dis = row["label"].partition("___")
+            dis = dis.replace("Haunglongbing", "Huanglongbing")   # misspelt in the PlantVillage folder name; display only
             label = textwrap.fill(crop.replace("_", " "), 18) + "\n" + textwrap.fill(dis.replace("_", " "), 18)
             ax.set_title(label, fontsize=6.2, linespacing=1.1)
         fig.tight_layout(h_pad=0.4, w_pad=0.2)
+        fig.text(0.0, 1.0, "(a)", fontsize=9, fontweight="bold", ha="left", va="bottom")   # panel label used in the caption
         save(fig, "fig02a_dataset_gallery", f"{first['run_id']}/figure_assets (gallery)")
     examples = []
     sp = a[a["category"].str.startswith("segpair_both_right")]
@@ -190,6 +193,7 @@ if first is not None:
             ax.imshow(Image.open(first["dir"] / "figure_assets" / row["asset"]))
             ax.set_title(f"{title}\n{row['label'].replace('___', ': ').replace('_', ' ')[:30]}", fontsize=6.8)
             ax.axis("off")
+        fig.text(0.0, 1.0, "(b)", fontsize=9, fontweight="bold", ha="left", va="bottom")
         save(fig, "fig02b_test_set_examples", f"{first['run_id']}/figure_assets (segpair, plantdoc)")
 
 # ================================================================ Fig 3: clean accuracy / macro-F1 (mean ± std over seeds)
@@ -364,7 +368,10 @@ for j, arch in enumerate(ARCHS):
             ax.scatter(g["support"], g[c], s=14, color=PAL[[4, 5][k]], label=SHORT[v], edgecolors=SURF, linewidths=0.8)
     ax.axhline(0, color=INK2, lw=0.8)
     ax.set_xscale("log")
-    ax.set_xlabel("Class test support (log)")
+    ax.xaxis.set_major_locator(matplotlib.ticker.LogLocator(base=10, subs=(1, 2, 5)))   # plain numbers, no tiny exponents
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    ax.set_xlabel("Test images per class (log scale)")
     ax.set_ylabel("ΔF1 vs FP32 (mean over seeds)")
     ax.set_title(ARCH_LABEL[arch], loc="left")
     ax.legend(frameon=False, fontsize=6.5)

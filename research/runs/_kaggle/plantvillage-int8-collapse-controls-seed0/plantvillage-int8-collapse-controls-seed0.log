@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":15.178285602,"data":"torch 2.11.0+cpu | engine x86 | seed 0 | smoke False\n"}
+,{"stream_name":"stdout","time":259.054623814,"data":"run outputs: /kaggle/input/notebooks/your-kaggle-username/plantvillage-int8-mobilenetv3-small-seed0/plant_disease_results/mobilenet_v3_small_seed0\n"}
+,{"stream_name":"stdout","time":413.991093303,"data":"calibration 1024\n"}
+,{"stream_name":"stdout","time":421.366779253,"data":"  cached 1,024 images in 7 s\n"}
+,{"stream_name":"stdout","time":421.509858927,"data":"pv_test 8143\n"}
+,{"stream_name":"stdout","time":477.64457274,"data":"  cached 8,143 images in 56 s\n"}
+,{"stream_name":"stdout","time":477.811125166,"data":"pv_segmented 7964\n"}
+,{"stream_name":"stdout","time":543.165872157,"data":"  cached 7,964 images in 65 s\n"}
+,{"stream_name":"stdout","time":543.245024678,"data":"plantdoc_all 2911\n"}
+,{"stream_name":"stdout","time":809.572606953,"data":"  cached 2,911 images in 266 s\n"}
+,{"stream_name":"stdout","time":811.966233097,"data":"equalization: {'outlier_channels': [11], 'scales': [0.11919], 'ratio_before': 41.6, 'target_range': 21.402}\n"}
+,{"stream_name":"stdout","time":994.232688656,"data":"F0  FP32 (CPU)                                           pv_test 0.9946 | segmented 0.7283 | plantdoc 0.1917 | int8 conv 0 float conv 52 | 6.357 MB | 10.58 ms | 182.3 s\n"}
+,{"stream_name":"stdout","time":1164.026504203,"data":"Q0  full INT8                                            pv_test 0.0601 | segmented 0.0609 | plantdoc 0.0131 | int8 conv 52 float conv 0 | 1.862 MB | 9.84 ms | 169.8 s\n"}
+,{"stream_name":"stdout","time":1344.268639223,"data":"Q1  stem in float                                        pv_test 0.0682 | segmented 0.0726 | plantdoc 0.0220 | int8 conv 51 float conv 1 | 1.861 MB | 9.03 ms | 180.2 s\n"}
+,{"stream_name":"stdout","time":1525.814748129,"data":"Q2  block 1 in float                                     pv_test 0.0486 | segmented 0.0620 | plantdoc 0.0100 | int8 conv 48 float conv 4 | 1.859 MB | 9.27 ms | 181.5 s\n"}
+,{"stream_name":"stdout","time":1712.452491952,"data":"Q3  stem + block 1 in float (outlier-aware rule)         pv_test 0.9894 | segmented 0.6129 | plantdoc 0.1759 | int8 conv 47 float conv 5 | 1.858 MB | 8.86 ms | 186.6 s\n"}
+,{"stream_name":"stdout","time":1885.989203929,"data":"R1  random pair in float: features.4, features.5         pv_test 0.0652 | segmented 0.0704 | plantdoc 0.0144 | int8 conv 42 float conv 10 | 2.036 MB | 9.77 ms | 173.5 s\n"}
+,{"stream_name":"stdout","time":2060.296908839,"data":"R2  random pair in float: features.5, features.7         pv_test 0.0591 | segmented 0.0660 | plantdoc 0.0117 | int8 conv 42 float conv 10 | 2.059 MB | 10.63 ms | 174.3 s\n"}
+,{"stream_name":"stdout","time":2228.873965465,"data":"R3  random pair in float: features.7, features.11        pv_test 0.0597 | segmented 0.0635 | plantdoc 0.0131 | int8 conv 42 float conv 10 | 2.746 MB | 10.44 ms | 168.6 s\n"}
+,{"stream_name":"stdout","time":2396.313333754,"data":"R4  random pair in float: features.4, features.9         pv_test 0.0701 | segmented 0.0645 | plantdoc 0.0165 | int8 conv 42 float conv 10 | 2.136 MB | 9.99 ms | 167.4 s\n"}
+,{"stream_name":"stdout","time":2568.718021817,"data":"R5  random pair in float: features.6, features.12        pv_test 0.0587 | segmented 0.0595 | plantdoc 0.0120 | int8 conv 46 float conv 6 | 2.165 MB | 9.57 ms | 172.4 s\n"}
+,{"stream_name":"stdout","time":2943.023652336,"data":"S1  FP32, stem output fake-quant per-tensor              pv_test 0.0391 | segmented 0.0387 | plantdoc 0.0117 | int8 conv 0 float conv 52 | 6.36 MB | 13.32 ms | 374.3 s\n"}
+,{"stream_name":"stdout","time":3321.62076104,"data":"S2  FP32, stem output fake-quant per-channel             pv_test 0.9955 | segmented 0.7253 | plantdoc 0.1896 | int8 conv 0 float conv 52 | 6.36 MB | 15.15 ms | 378.6 s\n"}
+,{"stream_name":"stdout","time":3719.170503043,"data":"S3  FP32, stem output per-tensor, outlier channel float  pv_test 0.7659 | segmented 0.5820 | plantdoc 0.1113 | int8 conv 0 float conv 52 | 6.36 MB | 14.01 ms | 397.5 s\n"}
+,{"stream_name":"stdout","time":4036.82715202,"data":"E0  FP32 after outlier-channel equalization              pv_test 0.9959 | segmented 0.7028 | plantdoc 0.1855 | int8 conv 0 float conv 52 | 6.357 MB | 10.93 ms | 317.7 s\n"}
+,{"stream_name":"stdout","time":4205.541546272,"data":"E1  full INT8 after equalization                         pv_test 0.5927 | segmented 0.2843 | plantdoc 0.0690 | int8 conv 52 float conv 0 | 1.862 MB | 9.33 ms | 168.7 s\n"}
+,{"stream_name":"stdout","time":4348.892564241,"data":"M0  full INT8, MinMax activation observers               pv_test 0.0365 | segmented 0.0427 | plantdoc 0.0034 | int8 conv 52 float conv 0 | 1.862 MB | 9.62 ms | 143.4 s\n"}
+,{"stream_name":"stdout","time":4349.085304821,"data":"sanity: {'fp32_agreement_with_saved_logits': 1.0, 'Q0_minus_paper_ptq_pp': -1.41225582674689, 'Q3_minus_paper_oa_ptq_pp': 0.07368196042152331, 'pass': False}\n"}
+,{"stream_name":"stderr","time":4353.875298556,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4353.87533667,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4354.213151529,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4354.213185418,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4355.216143521,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4356.683551268,"data":"[NbConvertApp] Writing 366173 bytes to __results__.html\n"}
+]

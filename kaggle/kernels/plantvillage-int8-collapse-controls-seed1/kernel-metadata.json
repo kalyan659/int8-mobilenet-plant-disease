@@ -1,0 +1,20 @@
+{
+  "id": "your-kaggle-username/plantvillage-int8-collapse-controls-seed1",
+  "title": "PlantVillage INT8 Collapse Controls Seed1",
+  "code_file": "plantvillage-int8-collapse-controls-seed1.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "abdallahalidev/plantvillage-dataset",
+    "nirmalsankalana/plantdoc-dataset"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "your-kaggle-username/plantvillage-int8-mobilenetv3-small-seed1"
+  ],
+  "model_sources": []
+}

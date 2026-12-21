@@ -1,0 +1,25 @@
+{
+  "id": "your-kaggle-username/plantvillage-int8-onnx-calibration",
+  "title": "PlantVillage INT8 ONNX Calibration",
+  "code_file": "plantvillage-int8-onnx-calibration.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "abdallahalidev/plantvillage-dataset",
+    "nirmalsankalana/plantdoc-dataset"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [
+    "your-kaggle-username/plantvillage-int8-mobilenetv2-seed0",
+    "your-kaggle-username/plantvillage-int8-mobilenetv2-seed1",
+    "your-kaggle-username/plantvillage-int8-mobilenetv2-seed2",
+    "your-kaggle-username/plantvillage-int8-mobilenetv3-small-seed0",
+    "your-kaggle-username/plantvillage-int8-mobilenetv3-small-seed1",
+    "your-kaggle-username/plantvillage-int8-mobilenetv3-small-seed2"
+  ],
+  "model_sources": []
+}

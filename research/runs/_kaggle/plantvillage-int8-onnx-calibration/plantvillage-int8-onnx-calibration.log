@@ -1,0 +1,97 @@
+[{"stream_name":"stdout","time":36.716367879,"data":"torch 2.11.0+cpu | onnx 1.24.0 | onnxruntime 1.32.0\n"}
+,{"stream_name":"stdout","time":131.104603613,"data":"  decoded 1,024 images in 59 s\n"}
+,{"stream_name":"stdout","time":566.5351555,"data":"  decoded 8,143 images in 435 s\n"}
+,{"stream_name":"stdout","time":1208.950566334,"data":"  decoded 7,964 images in 642 s\n"}
+,{"stream_name":"stdout","time":1549.263907945,"data":"  decoded 2,911 images in 340 s\n"}
+,{"stream_name":"stdout","time":1549.835649834,"data":"== mobilenet_v3_small_seed0 | float blocks (paper rule): ['features.0', 'features.1']\n"}
+,{"stream_name":"stderr","time":1549.839825808,"data":"/kaggle/src/script.py:173: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html\n"}
+,{"stream_name":"stderr","time":1549.839879693,"data":"  torch.onnx.export(model, torch.randn(1, 3, 224, 224), str(fp32), input_names=[\"input\"], output_names=[\"logits\"],\n"}
+,{"stream_name":"stdout","time":1579.824996009,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":1666.250468792,"data":"Finding optimal threshold for each tensor using 'percentile' algorithm ...\n"}
+,{"stream_name":"stdout","time":1666.250574087,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":1666.250587846,"data":"Number of histogram bins : 2048\n"}
+,{"stream_name":"stdout","time":1666.250591727,"data":"Percentile : (0.0010000000000047748,99.999)\n"}
+,{"stream_name":"stdout","time":1689.755114173,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":1773.599581496,"data":"Finding optimal threshold for each tensor using 'percentile' algorithm ...\n"}
+,{"stream_name":"stdout","time":1773.599771808,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":1773.599783011,"data":"Number of histogram bins : 2048\n"}
+,{"stream_name":"stdout","time":1773.599788487,"data":"Percentile : (0.0010000000000047748,99.999)\n"}
+,{"stream_name":"stdout","time":1797.880971328,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":1870.033775894,"data":"Finding optimal threshold for each tensor using 'entropy' algorithm ...\n"}
+,{"stream_name":"stdout","time":1870.033847431,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":1870.033852982,"data":"Number of histogram bins : 128 (The number may increase depends on the data it collects)\n"}
+,{"stream_name":"stdout","time":1870.033856952,"data":"Number of quantized bins : 128\n"}
+,{"stream_name":"stdout","time":1895.398172789,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":1977.848401034,"data":"Finding optimal threshold for each tensor using 'entropy' algorithm ...\n"}
+,{"stream_name":"stdout","time":1977.848471955,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":1977.848479189,"data":"Number of histogram bins : 128 (The number may increase depends on the data it collects)\n"}
+,{"stream_name":"stdout","time":1977.848484937,"data":"Number of quantized bins : 128\n"}
+,{"stream_name":"stdout","time":2052.830847393,"data":"{'arch': 'mobilenet_v3_small', 'seed': 0, 'variant': 'fp32', 'size_mb': 6.237, 'excluded_nodes': 0, 'acc_pv_test': 0.9946, 'agree_fp32_pv_test': 1.0, 'acc_pv_segmented': 0.7283, 'agree_fp32_pv_segmented': 1.0, 'acc_plantdoc_all': 0.1917, 'agree_fp32_plantdoc_all': 1.0}\n"}
+,{"stream_name":"stdout","time":2147.174657313,"data":"{'arch': 'mobilenet_v3_small', 'seed': 0, 'variant': 'int8@percentile', 'size_mb': 1.909, 'excluded_nodes': 0, 'acc_pv_test': 0.1547, 'agree_fp32_pv_test': 0.155, 'acc_pv_segmented': 0.1528, 'agree_fp32_pv_segmented': 0.1458, 'acc_plantdoc_all': 0.0374, 'agree_fp32_plantdoc_all': 0.1192}\n"}
+,{"stream_name":"stdout","time":2227.904468058,"data":"{'arch': 'mobilenet_v3_small', 'seed': 0, 'variant': 'int8_outlier_aware@percentile', 'size_mb': 1.9, 'excluded_nodes': 12, 'acc_pv_test': 0.9942, 'agree_fp32_pv_test': 0.9963, 'acc_pv_segmented': 0.7221, 'agree_fp32_pv_segmented': 0.9267, 'acc_plantdoc_all': 0.1855, 'agree_fp32_plantdoc_all': 0.8052}\n"}
+,{"stream_name":"stdout","time":2306.824138116,"data":"{'arch': 'mobilenet_v3_small', 'seed': 0, 'variant': 'int8@entropy', 'size_mb': 1.909, 'excluded_nodes': 0, 'acc_pv_test': 0.0359, 'agree_fp32_pv_test': 0.036, 'acc_pv_segmented': 0.0261, 'agree_fp32_pv_segmented': 0.0272, 'acc_plantdoc_all': 0.0045, 'agree_fp32_plantdoc_all': 0.0773}\n"}
+,{"stream_name":"stdout","time":2373.034458085,"data":"{'arch': 'mobilenet_v3_small', 'seed': 0, 'variant': 'int8_outlier_aware@entropy', 'size_mb': 1.9, 'excluded_nodes': 12, 'acc_pv_test': 0.793, 'agree_fp32_pv_test': 0.7948, 'acc_pv_segmented': 0.5291, 'agree_fp32_pv_segmented': 0.6404, 'acc_plantdoc_all': 0.1065, 'agree_fp32_plantdoc_all': 0.2824}\n"}
+,{"stream_name":"stdout","time":2373.234540522,"data":"sanity mobilenet_v3_small_seed0: ONNX FP32 agreement with saved PyTorch logits on pv_test: 1.00000\n"}
+,{"stream_name":"stdout","time":2373.727072751,"data":"== mobilenet_v3_small_seed1 | float blocks (paper rule): ['features.0', 'features.1']\n"}
+,{"stream_name":"stdout","time":2393.138050223,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":2466.795638055,"data":"Finding optimal threshold for each tensor using 'percentile' algorithm ...\n"}
+,{"stream_name":"stdout","time":2466.795693891,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":2466.795700985,"data":"Number of histogram bins : 2048\n"}
+,{"stream_name":"stdout","time":2466.795706326,"data":"Percentile : (0.0010000000000047748,99.999)\n"}
+,{"stream_name":"stdout","time":2487.088514382,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":2560.797442666,"data":"Finding optimal threshold for each tensor using 'percentile' algorithm ...\n"}
+,{"stream_name":"stdout","time":2560.797519113,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":2560.797527351,"data":"Number of histogram bins : 2048\n"}
+,{"stream_name":"stdout","time":2560.797532743,"data":"Percentile : (0.0010000000000047748,99.999)\n"}
+,{"stream_name":"stdout","time":2582.701595538,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":2649.010739284,"data":"Finding optimal threshold for each tensor using 'entropy' algorithm ...\n"}
+,{"stream_name":"stdout","time":2649.010805258,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":2649.010820127,"data":"Number of histogram bins : 128 (The number may increase depends on the data it collects)\n"}
+,{"stream_name":"stdout","time":2649.010827907,"data":"Number of quantized bins : 128\n"}
+,{"stream_name":"stdout","time":2669.534545897,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":2735.342697973,"data":"Finding optimal threshold for each tensor using 'entropy' algorithm ...\n"}
+,{"stream_name":"stdout","time":2735.342778479,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":2735.342793797,"data":"Number of histogram bins : 128 (The number may increase depends on the data it collects)\n"}
+,{"stream_name":"stdout","time":2735.342797828,"data":"Number of quantized bins : 128\n"}
+,{"stream_name":"stdout","time":2791.782148622,"data":"{'arch': 'mobilenet_v3_small', 'seed': 1, 'variant': 'fp32', 'size_mb': 6.237, 'excluded_nodes': 0, 'acc_pv_test': 0.9957, 'agree_fp32_pv_test': 1.0, 'acc_pv_segmented': 0.6994, 'agree_fp32_pv_segmented': 1.0, 'acc_plantdoc_all': 0.1831, 'agree_fp32_plantdoc_all': 1.0}\n"}
+,{"stream_name":"stdout","time":2868.747953826,"data":"{'arch': 'mobilenet_v3_small', 'seed': 1, 'variant': 'int8@percentile', 'size_mb': 1.909, 'excluded_nodes': 0, 'acc_pv_test': 0.1558, 'agree_fp32_pv_test': 0.1568, 'acc_pv_segmented': 0.1688, 'agree_fp32_pv_segmented': 0.1871, 'acc_plantdoc_all': 0.0426, 'agree_fp32_plantdoc_all': 0.1391}\n"}
+,{"stream_name":"stdout","time":2933.623832413,"data":"{'arch': 'mobilenet_v3_small', 'seed': 1, 'variant': 'int8_outlier_aware@percentile', 'size_mb': 1.9, 'excluded_nodes': 12, 'acc_pv_test': 0.995, 'agree_fp32_pv_test': 0.9973, 'acc_pv_segmented': 0.6812, 'agree_fp32_pv_segmented': 0.9106, 'acc_plantdoc_all': 0.1707, 'agree_fp32_plantdoc_all': 0.7685}\n"}
+,{"stream_name":"stdout","time":3009.532579425,"data":"{'arch': 'mobilenet_v3_small', 'seed': 1, 'variant': 'int8@entropy', 'size_mb': 1.909, 'excluded_nodes': 0, 'acc_pv_test': 0.0222, 'agree_fp32_pv_test': 0.0225, 'acc_pv_segmented': 0.0218, 'agree_fp32_pv_segmented': 0.0225, 'acc_plantdoc_all': 0.001, 'agree_fp32_plantdoc_all': 0.0708}\n"}
+,{"stream_name":"stdout","time":3074.431308951,"data":"{'arch': 'mobilenet_v3_small', 'seed': 1, 'variant': 'int8_outlier_aware@entropy', 'size_mb': 1.9, 'excluded_nodes': 12, 'acc_pv_test': 0.6736, 'agree_fp32_pv_test': 0.6754, 'acc_pv_segmented': 0.4827, 'agree_fp32_pv_segmented': 0.5855, 'acc_plantdoc_all': 0.0605, 'agree_fp32_plantdoc_all': 0.2446}\n"}
+,{"stream_name":"stdout","time":3074.558380769,"data":"sanity mobilenet_v3_small_seed1: ONNX FP32 agreement with saved PyTorch logits on pv_test: 1.00000\n"}
+,{"stream_name":"stdout","time":3074.902293118,"data":"== mobilenet_v3_small_seed2 | float blocks (paper rule): ['features.0', 'features.1']\n"}
+,{"stream_name":"stdout","time":3094.037819749,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":3177.696596457,"data":"Finding optimal threshold for each tensor using 'percentile' algorithm ...\n"}
+,{"stream_name":"stdout","time":3177.696661185,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":3177.69666666,"data":"Number of histogram bins : 2048\n"}
+,{"stream_name":"stdout","time":3177.69667049,"data":"Percentile : (0.0010000000000047748,99.999)\n"}
+,{"stream_name":"stdout","time":3200.795203606,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":3282.140933569,"data":"Finding optimal threshold for each tensor using 'percentile' algorithm ...\n"}
+,{"stream_name":"stdout","time":3282.140996924,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":3282.141003991,"data":"Number of histogram bins : 2048\n"}
+,{"stream_name":"stdout","time":3282.141018239,"data":"Percentile : (0.0010000000000047748,99.999)\n"}
+,{"stream_name":"stdout","time":3304.082488213,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":3378.11378533,"data":"Finding optimal threshold for each tensor using 'entropy' algorithm ...\n"}
+,{"stream_name":"stdout","time":3378.113838207,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":3378.113844287,"data":"Number of histogram bins : 128 (The number may increase depends on the data it collects)\n"}
+,{"stream_name":"stdout","time":3378.11384965,"data":"Number of quantized bins : 128\n"}
+,{"stream_name":"stdout","time":3399.279700906,"data":"Collecting tensor data and making histogram ...\n"}
+,{"stream_name":"stdout","time":3471.562945975,"data":"Finding optimal threshold for each tensor using 'entropy' algorithm ...\n"}
+,{"stream_name":"stdout","time":3471.563025775,"data":"Number of tensors : 142\n"}
+,{"stream_name":"stdout","time":3471.563030774,"data":"Number of histogram bins : 128 (The number may increase depends on the data it collects)\n"}
+,{"stream_name":"stdout","time":3471.56303405,"data":"Number of quantized bins : 128\n"}
+,{"stream_name":"stdout","time":3533.469413647,"data":"{'arch': 'mobilenet_v3_small', 'seed': 2, 'variant': 'fp32', 'size_mb': 6.237, 'excluded_nodes': 0, 'acc_pv_test': 0.9952, 'agree_fp32_pv_test': 1.0, 'acc_pv_segmented': 0.6581, 'agree_fp32_pv_segmented': 1.0, 'acc_plantdoc_all': 0.1927, 'agree_fp32_plantdoc_all': 1.0}\n"}
+,{"stream_name":"stdout","time":3614.765356202,"data":"{'arch': 'mobilenet_v3_small', 'seed': 2, 'variant': 'int8@percentile', 'size_mb': 1.909, 'excluded_nodes': 0, 'acc_pv_test': 0.1449, 'agree_fp32_pv_test': 0.1448, 'acc_pv_segmented': 0.1163, 'agree_fp32_pv_segmented': 0.128, 'acc_plantdoc_all': 0.0447, 'agree_fp32_plantdoc_all': 0.1439}\n"}
+,{"stream_name":"stdout","time":3682.220025018,"data":"{'arch': 'mobilenet_v3_small', 'seed': 2, 'variant': 'int8_outlier_aware@percentile', 'size_mb': 1.9, 'excluded_nodes': 12, 'acc_pv_test': 0.9947, 'agree_fp32_pv_test': 0.998, 'acc_pv_segmented': 0.6135, 'agree_fp32_pv_segmented': 0.8973, 'acc_plantdoc_all': 0.1817, 'agree_fp32_plantdoc_all': 0.7743}\n"}
+,{"stream_name":"stdout","time":3760.59740578,"data":"{'arch': 'mobilenet_v3_small', 'seed': 2, 'variant': 'int8@entropy', 'size_mb': 1.909, 'excluded_nodes': 0, 'acc_pv_test': 0.0224, 'agree_fp32_pv_test': 0.0226, 'acc_pv_segmented': 0.0245, 'agree_fp32_pv_segmented': 0.0504, 'acc_plantdoc_all': 0.0048, 'agree_fp32_plantdoc_all': 0.0752}\n"}
+,{"stream_name":"stdout","time":3825.60042262,"data":"{'arch': 'mobilenet_v3_small', 'seed': 2, 'variant': 'int8_outlier_aware@entropy', 'size_mb': 1.9, 'excluded_nodes': 12, 'acc_pv_test': 0.7809, 'agree_fp32_pv_test': 0.7825, 'acc_pv_segmented': 0.5161, 'agree_fp32_pv_segmented': 0.6022, 'acc_plantdoc_all': 0.0794, 'agree_fp32_plantdoc_all': 0.2683}\n"}
+,{"stream_name":"stdout","time":3825.827280727,"data":"sanity mobilenet_v3_small_seed2: ONNX FP32 agreement with saved PyTorch logits on pv_test: 1.00000\n"}
+,{"stream_name":"stdout","time":3826.252483979,"data":"== mobilenet_v2_seed0 | float blocks (paper rule): ['features.17']\n"}
+,{"stream_name":"stderr","time":3868.902822574,"data":"Killed\n"}
+,{"stream_name":"stderr","time":3875.654122921,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3875.654172881,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3876.244669166,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3876.244708532,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3880.680871304,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3882.408339739,"data":"[NbConvertApp] Writing 342241 bytes to __results__.html\n"}
+]

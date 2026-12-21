@@ -91,11 +91,12 @@ for ax, arch in zip(axes, ("mobilenet_v3_small", "mobilenet_v2")):
             ax.plot(x, srt, "-", lw=1.2, color=PAL[0], alpha=0.85, label="fine-tuned (3 seeds)" if name.endswith("0") else None)
     med = np.median(series["fine-tuned seed 0"])
     ax.axhline(16 * med, ls="--", lw=0.9, color="#52514e")
-    ax.text(1, 16 * med * 1.12, "16 × median (rule threshold)", va="bottom", ha="left", fontsize=6.5, color="#52514e")
+    ax.text(len(series["fine-tuned seed 0"]), 16 * med * 1.12, "16 × median (rule threshold)", va="bottom", ha="right", fontsize=6.5, color="#52514e")
     ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     ratios = [r.max() / np.median(r) for r in series.values()]
     ax.set_title(f"{label}: largest/median channel range {min(ratios):.0f}–{max(ratios):.0f}×", loc="left", fontsize=8)
     ax.set_yscale("log")
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))   # 0.01, 0.1, 1 ... not 10^-2
     ax.set_xlabel("Stem output channel (sorted by range)")
     ax.set_ylabel("Activation range (max − min)")
     ax.legend(frameon=False, fontsize=6.5, loc="lower left")

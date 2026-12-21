@@ -9,6 +9,11 @@ research/runs/*/predictions/
 research/runs/*/figure_assets/
 research/runs/*/figures/
 research/runs/_*/
+!research/runs/_kaggle/
+research/runs/_kaggle/*
+!research/runs/_kaggle/plantvillage-int8-collapse-controls-seed*/
+!research/runs/_kaggle/plantvillage-int8-onnx-*/
+*.onnx
 
 # never commit credentials or local environments
 kaggle.json

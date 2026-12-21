@@ -1,0 +1,60 @@
+{
+  "torch": "2.11.0+cpu",
+  "engine": "x86",
+  "equalization": {
+    "outlier_channels": [
+      11
+    ],
+    "scales": [
+      0.11926
+    ],
+    "ratio_before": 41.2,
+    "target_range": 21.47
+  },
+  "stem_ranges": [
+    3.6054,
+    21.4696,
+    4.1223,
+    6.8034,
+    8.8701,
+    11.885,
+    0.3864,
+    0.3015,
+    10.9081,
+    4.3736,
+    5.9833,
+    180.027,
+    0.397,
+    0.2698,
+    0.3282,
+    6.1939
+  ],
+  "random_pairs": [
+    [
+      "features.4",
+      "features.5"
+    ],
+    [
+      "features.5",
+      "features.7"
+    ],
+    [
+      "features.7",
+      "features.11"
+    ],
+    [
+      "features.4",
+      "features.9"
+    ],
+    [
+      "features.6",
+      "features.12"
+    ]
+  ],
+  "sanity": {
+    "fp32_agreement_with_saved_logits": 1.0,
+    "Q0_minus_paper_ptq_pp": 0.921036310088616,
+    "Q3_minus_paper_oa_ptq_pp": -0.06140039006073961,
+    "pass": false
+  }
+}
